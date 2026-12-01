@@ -1630,6 +1630,22 @@ export class Yad {
     }
   }
 
+  /**
+   * The close ("Done") button of a time picker accepts what is shown: with nothing selected yet, it selects the
+   * displayed time (on the highlighted day, or today for time-only pickers), as if the user had set it. Escape and
+   * clicking outside do not, so just opening and leaving an empty field keeps it empty.
+   */
+  private acceptShownTime(): void {
+    if (!this.hasTime || this.selected || this.disabled) {
+      return;
+    }
+    const day = this.timeDay;
+    if (!this.settings.timeOnly && !this.isSelectable(day)) {
+      return;
+    }
+    this.setDateInternal(day, true);
+  }
+
   private closeAndFocusInput(): void {
     this.hide();
     this.suppressFocusShow = true;
@@ -1715,6 +1731,7 @@ export class Yad {
         this.selectNow();
         break;
       case 'close':
+        this.acceptShownTime();
         this.closeAndFocusInput();
         break;
     }

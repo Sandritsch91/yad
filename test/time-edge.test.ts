@@ -424,3 +424,80 @@ describe('time only', () => {
     expect(qa(dp, '.yad-group')).toHaveLength(0);
   });
 });
+
+describe('close button accepts the shown time', () => {
+  const done = (dp: YadType): void => q<HTMLButtonElement>(dp, '.yad-close')!.click();
+
+  it('fills an empty time-only input with the shown time', () => {
+    html('<input id="date">');
+    const dp = create('#date', { timeOnly: true, timeFormat: 'HH:mm', hour: 8, minute: 0 });
+    const onSelect = vi.fn();
+    const onChange = vi.fn();
+    dp.option('onSelect', onSelect);
+    input().addEventListener('change', onChange);
+    dp.show();
+    done(dp);
+    expect(input().value).toBe('08:00');
+    expect(dp.isVisible()).toBe(false);
+    expect(onSelect).toHaveBeenCalledWith('08:00', dp);
+    expect(onChange).toHaveBeenCalledTimes(1);
+  });
+
+  it('works in a range and narrows the other side', () => {
+    html('<input id="from"><input id="to">');
+    const { from, to } = Yad.range('#from', '#to', { timeOnly: true, timeFormat: 'HH:mm', duration: 0 });
+    track(from);
+    track(to);
+    from.option({ hour: 8, minute: 0 });
+    to.option({ hour: 12, minute: 0 });
+    from.show();
+    done(from);
+    to.show();
+    done(to);
+    expect(input('from').value).toBe('08:00');
+    expect(input('to').value).toBe('12:00');
+  });
+
+  it('selects the highlighted day with the shown time when the date picker is empty', () => {
+    const dp = datetime({ hour: 9, minute: 30 });
+    dp.show();
+    done(dp);
+    expect(input().value).toBe('2026-11-14 09:30');
+  });
+
+  it('does not change an existing value', () => {
+    const dp = datetime({ hour: 9 });
+    dp.setDate(d(2026, 11, 20, 15, 0));
+    dp.show();
+    done(dp);
+    expect(input().value).toBe('2026-11-20 15:00');
+  });
+
+  it('does not select an unselectable highlighted day', () => {
+    const dp = datetime({ beforeShowDay: () => [false] });
+    dp.show();
+    done(dp);
+    expect(input().value).toBe('');
+  });
+
+  it('Escape and clicking outside keep an empty input empty', () => {
+    html('<input id="date"><button id="outside"></button>');
+    const dp = create('#date', { timeOnly: true, timeFormat: 'HH:mm', hour: 8 });
+    dp.show();
+    key(input(), 'Escape');
+    expect(dp.isVisible()).toBe(false);
+    expect(input().value).toBe('');
+    dp.show();
+    document.getElementById('outside')!.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }));
+    expect(dp.isVisible()).toBe(false);
+    expect(input().value).toBe('');
+  });
+
+  it('the close button of a date-only picker still just closes', () => {
+    html('<input id="date">');
+    const dp = create('#date', { showButtonPanel: true });
+    dp.show();
+    done(dp);
+    expect(input().value).toBe('');
+  });
+});

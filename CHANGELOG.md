@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- The close (**Done**) button of a time picker now accepts the shown time when nothing is selected yet: an empty
+  input gets the displayed time (on the highlighted day; today for a time-only picker), with `onSelect` and the
+  `input`/`change` events, as if the user had set it. Before, the input stayed empty unless a slider was moved.
+  Escape and clicking outside still close without selecting.
+
 ## [1.2.2] - 2026-12-01
 
 ### Fixed
