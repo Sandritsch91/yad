@@ -273,6 +273,10 @@ export class Yad {
         this.applyAutoSize();
       }
     }
+    if (!date && ['hour', 'minute', 'second', 'millisec'].some((k) => k in changes)) {
+      // Nothing selected yet: the picker opens at the new initial time, as if it had been passed to the constructor.
+      this.time = this.defaultTime();
+    }
     if ('defaultDate' in changes && this.inline && !this.selected) {
       this.moveCursor(this.getDefaultDate() ?? new Date(), false);
     }

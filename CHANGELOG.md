@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Setting `hour`, `minute`, `second` or `millisec` with `option()` now changes the time an empty picker opens at,
+  as passing them to the constructor does. Before, the picker kept opening at the old time. This also lets each
+  side of a `Yad.range()` start at its own time, e.g. `to.option({ hour: 17 })`.
+
 ## [1.2.1] - 2026-11-27
 
 ### Fixed

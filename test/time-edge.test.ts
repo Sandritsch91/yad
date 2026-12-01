@@ -127,6 +127,44 @@ describe('steps and limits', () => {
     dayButton(dp, d(2026, 11, 20))!.click();
     expect(input().value).toBe('2026-11-20 09:30');
   });
+
+  it('option() changes the initial time of an empty picker', () => {
+    const dp = datetime();
+    dp.option({ hour: 13, minute: 15 });
+    dp.show();
+    expect(q(dp, '.yad-time-value')!.textContent).toBe('13:15');
+    dayButton(dp, d(2026, 11, 20))!.click();
+    expect(input().value).toBe('2026-11-20 13:15');
+  });
+
+  it('option() changes the initial time of an empty time-only picker', () => {
+    html('<input id="date">');
+    const dp = create('#date', { timeOnly: true, timeFormat: 'HH:mm' });
+    dp.option('hour', 13);
+    dp.show();
+    expect(q(dp, '.yad-time-value')!.textContent).toBe('13:00');
+  });
+
+  it('option() keeps the time of a selected value', () => {
+    const dp = datetime();
+    dp.setDate(d(2026, 11, 20, 10, 45));
+    dp.option({ hour: 13, minute: 0 });
+    expect(dp.getDate()).toEqual(d(2026, 11, 20, 10, 45));
+  });
+
+  it('option() sets a different initial time for each side of a range', () => {
+    html('<input id="from"><input id="to">');
+    const { from, to } = Yad.range('#from', '#to', { timeOnly: true, timeFormat: 'HH:mm', duration: 0 });
+    track(from);
+    track(to);
+    from.option({ hour: 8, minute: 0 });
+    to.option({ hour: 17, minute: 0 });
+    from.show();
+    expect(q(from, '.yad-time-value')!.textContent).toBe('08:00');
+    from.hide();
+    to.show();
+    expect(q(to, '.yad-time-value')!.textContent).toBe('17:00');
+  });
 });
 
 describe('selection', () => {
