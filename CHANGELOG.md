@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.2.3] - 2026-12-01
+
 ### Fixed
 
 - The close (**Done**) button of a time picker now accepts the shown time when nothing is selected yet: an empty
@@ -131,7 +133,8 @@ First stable release.
 - ES module and UMD builds with TypeScript type definitions.
 - GitHub Actions workflow running the type check, tests and build on Node 22, 24 and 26.
 
-[Unreleased]: https://github.com/Sandritsch91/yad/compare/v1.2.2...HEAD
+[Unreleased]: https://github.com/Sandritsch91/yad/compare/v1.2.3...HEAD
+[1.2.3]: https://github.com/Sandritsch91/yad/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/Sandritsch91/yad/compare/v1.2.1...v1.2.2
 [1.2.1]: https://github.com/Sandritsch91/yad/compare/v1.2.0...v1.2.1
 [1.2.0]: https://github.com/Sandritsch91/yad/compare/v1.1.0...v1.2.0
