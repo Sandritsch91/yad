@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `autoAdvance` option for `Yad.range()`, on by default: after the start is chosen (a day click or Enter in a date
+  picker; **Done** or Enter in a picker with a time), the end input gets the focus and its picker opens, as long
+  as the end is still empty. Escape and clicking outside do not move on. Set `autoAdvance: false` to keep the
+  focus on the start.
+
 ## [1.3.0] - 2026-12-03
 
 ### Added

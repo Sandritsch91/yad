@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Yad } from '../src/yad';
 import type { YadRange } from '../src/yad';
-import { create, d, dayButton, focus, html, input, q, qa, setValue, track, usePickerEnv } from './helpers';
+import { create, d, dayButton, focus, html, input, key, q, qa, setValue, track, usePickerEnv } from './helpers';
 
 usePickerEnv();
 
@@ -303,5 +303,121 @@ describe('Yad.range with the time picker', () => {
     setValue(hour, 11, 'input');
     expect(input('from').value).toBe('11/20/2026 11:00');
     expect(cls(to, d(2026, 11, 20))).toContain('yad-range-start');
+  });
+});
+
+describe('Yad.range autoAdvance', () => {
+  it('opens the end picker after a start day is clicked', () => {
+    html(twoInputs);
+    const { from, to } = range();
+    focus(input('from'));
+    dayButton(from, d(2026, 11, 20))!.click();
+    expect(from.isVisible()).toBe(false);
+    expect(to.isVisible()).toBe(true);
+    expect(document.activeElement).toBe(input('to'));
+  });
+
+  it('opens the end picker after Enter selects the start', () => {
+    html(twoInputs);
+    const { to } = range();
+    focus(input('from'));
+    key(input('from'), 'Enter');
+    expect(input('from').value).toBe('11/14/2026');
+    expect(to.isVisible()).toBe(true);
+  });
+
+  it('does not advance when the end is already set', () => {
+    html(twoInputs);
+    const { from, to } = range();
+    to.setDate(d(2026, 11, 25));
+    focus(input('from'));
+    dayButton(from, d(2026, 11, 20))!.click();
+    expect(to.isVisible()).toBe(false);
+    expect(document.activeElement).toBe(input('from'));
+  });
+
+  it('does not advance from the end picker', () => {
+    html(twoInputs);
+    const { from, to } = range();
+    focus(input('to'));
+    dayButton(to, d(2026, 11, 20))!.click();
+    expect(from.isVisible()).toBe(false);
+    expect(document.activeElement).toBe(input('to'));
+  });
+
+  it('does not advance on Escape or without a choice', () => {
+    html(twoInputs);
+    const { to } = range();
+    focus(input('from'));
+    key(input('from'), 'Escape');
+    expect(to.isVisible()).toBe(false);
+  });
+
+  it('can be turned off', () => {
+    html(twoInputs);
+    const { from, to } = range({ autoAdvance: false });
+    focus(input('from'));
+    dayButton(from, d(2026, 11, 20))!.click();
+    expect(to.isVisible()).toBe(false);
+    expect(document.activeElement).toBe(input('from'));
+  });
+
+  it('opens the end picker even with showOn: "button"', () => {
+    html(twoInputs);
+    const { from, to } = range({ showOn: 'button' });
+    from.show();
+    dayButton(from, d(2026, 11, 20))!.click();
+    expect(to.isVisible()).toBe(true);
+  });
+
+  it('does not advance to a disabled end picker', () => {
+    html(twoInputs);
+    const { from, to } = range();
+    to.disable();
+    focus(input('from'));
+    dayButton(from, d(2026, 11, 20))!.click();
+    expect(to.isVisible()).toBe(false);
+  });
+
+  it('with the time picker, a day click keeps the start open and Done advances', () => {
+    html(twoInputs);
+    const { from, to } = range({ showTime: true, timeFormat: 'HH:mm' });
+    focus(input('from'));
+    dayButton(from, d(2026, 11, 20))!.click();
+    expect(from.isVisible()).toBe(true);
+    expect(to.isVisible()).toBe(false);
+    q<HTMLButtonElement>(from, '.yad-close')!.click();
+    expect(from.isVisible()).toBe(false);
+    expect(to.isVisible()).toBe(true);
+  });
+
+  it('with the time picker, Enter accepts and advances', () => {
+    html(twoInputs);
+    const { from, to } = range({ showTime: true, timeFormat: 'HH:mm', hour: 8 });
+    focus(input('from'));
+    key(input('from'), 'Enter');
+    expect(input('from').value).toBe('11/14/2026 08:00');
+    expect(from.isVisible()).toBe(false);
+    expect(to.isVisible()).toBe(true);
+  });
+
+  it('time-only: Done accepts the shown time and advances', () => {
+    html(twoInputs);
+    const { from, to } = range({ timeOnly: true, timeFormat: 'HH:mm' });
+    from.option({ hour: 8 });
+    to.option({ hour: 12 });
+    focus(input('from'));
+    q<HTMLButtonElement>(from, '.yad-close')!.click();
+    expect(input('from').value).toBe('08:00');
+    expect(to.isVisible()).toBe(true);
+    expect(q(to, '.yad-time-value')!.textContent).toBe('12:00');
+  });
+
+  it('does nothing for inline calendars', () => {
+    html('<div id="from"></div><div id="to"></div>');
+    const { from, to } = range();
+    dayButton(from, d(2026, 11, 20))!.click();
+    expect(to.getDate()).toBeNull();
+    expect(document.activeElement).toBe(document.body);
   });
 });

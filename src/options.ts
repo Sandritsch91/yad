@@ -66,6 +66,11 @@ export interface YadOptions extends Required<RegionalSettings> {
    * dates on phones and tablets.
    */
   virtualKeyboard: boolean;
+  /**
+   * In a `Yad.range()`: when a start is chosen and the end is still empty, move on to the end picker (focus its
+   * input and open it). Only the start picker uses it.
+   */
+  autoAdvance: boolean;
   /** Called before the picker opens; return an options object to update settings. */
   beforeShow: ((input: HTMLInputElement, inst: Yad) => Partial<YadOptions> | void) | null;
   /** Called for each day; return [selectable, cssClass, tooltip]. */
@@ -158,6 +163,7 @@ export const BASE_DEFAULTS: Omit<YadOptions, keyof RegionalSettings> = {
   appendText: '',
   autoSize: false,
   virtualKeyboard: false,
+  autoAdvance: true,
   beforeShow: null,
   beforeShowDay: null,
   buttonImage: '',

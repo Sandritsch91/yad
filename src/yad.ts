@@ -1096,7 +1096,26 @@ export class Yad {
       this.suppressFocusShow = true;
       this.input?.focus();
       this.suppressFocusShow = false;
+      this.advanceRange();
     }
+  }
+
+  /**
+   * `autoAdvance`: after the start of a range is chosen and the popup closed, continue with the end picker if the
+   * end is still empty.
+   */
+  private advanceRange(): void {
+    const link = this.link;
+    if (link?.role !== 'start' || !this.settings.autoAdvance || !this.selected) {
+      return;
+    }
+    const end = link.partner;
+    if (end.selected || !end.input || end.disabled) {
+      return;
+    }
+    end.input.focus();
+    // Focusing opens it, except with showOn: 'button'.
+    end.show();
   }
 
   private gotoToday(): void {
@@ -1521,7 +1540,11 @@ export class Yad {
         if (!this.settings.timeOnly && this.isSelectable(this.cursor)) {
           this.selectDate(this.cursor);
         }
-        this.hide();
+        if (this.visible) {
+          // A time picker stays open after selecting the day: Enter accepts and closes it.
+          this.hide();
+          this.advanceRange();
+        }
         break;
       case 'PageUp':
         this.stepView(ctrl || e.shiftKey ? -12 : -s.stepMonths);
@@ -1753,6 +1776,7 @@ export class Yad {
       case 'close':
         this.acceptShownTime();
         this.closeAndFocusInput();
+        this.advanceRange();
         break;
     }
   };

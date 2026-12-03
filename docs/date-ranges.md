@@ -24,6 +24,8 @@ to.getDate();     // end, or null
 - **The other picker is updated immediately**, whether the change comes from a click, typing in the input,
   dragging a time slider or `setDate()`.
 - **A one-day range is allowed:** start and end may be the same day.
+- **The end picker opens next.** After the start is chosen, the end input gets the focus and its picker opens,
+  so the range is picked in one go. See [Moving on to the end](#moving-on-to-the-end).
 
 When the start and end are both already chosen, the user can move the start only up to the end, and the end
 only down to the start. To move the whole range later, change the end first. jQuery UI's from/to example works
@@ -58,6 +60,23 @@ const { from, to } = Yad.range('#from', '#to', {
     console.log(inst === from ? 'start' : 'end', text);
   },
 });
+```
+
+## Moving on to the end
+
+With `autoAdvance` (on by default), choosing the start moves on to the end picker: its input gets the focus
+and its popup opens, also with `showOn: 'button'`.
+
+- **Only while the end is empty.** If both are set and the user corrects the start, the focus stays.
+- **Only after a choice:** clicking a day or pressing Enter in a date picker, or **Done** or Enter in a
+  picker with a time (clicking a day there keeps the popup open for the time). Escape and clicking outside do
+  not move on.
+- **Only from start to end**, and not for inline calendars or a disabled end picker.
+
+To keep the focus where it is:
+
+```js
+Yad.range('#from', '#to', { autoAdvance: false });
 ```
 
 ## With the time picker
