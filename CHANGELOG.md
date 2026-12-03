@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-03
+
 ### Added
 
 - `autoAdvance` option for `Yad.range()`, on by default: after the start is chosen (a day click or Enter in a date
@@ -154,7 +156,8 @@ First stable release.
 - ES module and UMD builds with TypeScript type definitions.
 - GitHub Actions workflow running the type check, tests and build on Node 22, 24 and 26.
 
-[Unreleased]: https://github.com/Sandritsch91/yad/compare/v1.3.0...HEAD
+[Unreleased]: https://github.com/Sandritsch91/yad/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/Sandritsch91/yad/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/Sandritsch91/yad/compare/v1.2.3...v1.3.0
 [1.2.3]: https://github.com/Sandritsch91/yad/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/Sandritsch91/yad/compare/v1.2.1...v1.2.2
