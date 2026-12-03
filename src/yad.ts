@@ -1539,6 +1539,9 @@ export class Yad {
       case 'Enter':
         if (!this.settings.timeOnly && this.isSelectable(this.cursor)) {
           this.selectDate(this.cursor);
+        } else if (this.settings.timeOnly) {
+          // Like Done: an empty time-only picker takes the shown time.
+          this.acceptShownTime();
         }
         if (this.visible) {
           // A time picker stays open after selecting the day: Enter accepts and closes it.

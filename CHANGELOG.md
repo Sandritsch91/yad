@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   as the end is still empty. Escape and clicking outside do not move on. Set `autoAdvance: false` to keep the
   focus on the start.
 
+### Changed
+
+- Enter in the input of an empty time-only picker now accepts the shown time and closes, like the **Done** button.
+  Before, it only closed the popup and left the input empty.
+
 ## [1.3.0] - 2026-12-03
 
 ### Added

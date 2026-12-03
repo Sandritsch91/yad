@@ -501,3 +501,22 @@ describe('close button accepts the shown time', () => {
     expect(input().value).toBe('');
   });
 });
+
+describe('Enter in a time-only picker', () => {
+  it('accepts the shown time when the input is empty, like Done', () => {
+    html('<input id="date">');
+    const dp = create('#date', { timeOnly: true, timeFormat: 'HH:mm', hour: 9, minute: 15 });
+    dp.show();
+    key(input(), 'Enter');
+    expect(input().value).toBe('09:15');
+    expect(dp.isVisible()).toBe(false);
+  });
+
+  it('keeps an existing value', () => {
+    html('<input id="date" value="14:00">');
+    const dp = create('#date', { timeOnly: true, timeFormat: 'HH:mm', hour: 9 });
+    dp.show();
+    key(input(), 'Enter');
+    expect(input().value).toBe('14:00');
+  });
+});

@@ -29,6 +29,7 @@ How it behaves:
 - **Done** accepts what is shown: if nothing is selected yet, it selects the displayed time (on the highlighted
   day; today for a time-only picker), even if no slider was moved. Escape and clicking outside close without
   selecting, so opening and leaving an empty field keeps it empty.
+- **Enter** in the input of a time-only picker does the same as **Done**: it accepts the shown time and closes.
 - Changing the time before a day is selected selects the highlighted day.
 - `getDate()` returns a `Date` including the time. `setDate()` accepts a `Date` (its time is used) or a
   `'date time'` string.

@@ -421,3 +421,28 @@ describe('Yad.range autoAdvance', () => {
     expect(document.activeElement).toBe(document.body);
   });
 });
+
+describe('Yad.range autoAdvance from the keyboard', () => {
+  it('Enter on a focused day in the grid advances', () => {
+    html(twoInputs);
+    const { from, to } = range();
+    focus(input('from'));
+    const day = dayButton(from, d(2026, 11, 20))!;
+    day.focus();
+    key(day, 'Enter');
+    expect(input('from').value).toBe('11/20/2026');
+    expect(to.isVisible()).toBe(true);
+    expect(document.activeElement).toBe(input('to'));
+  });
+
+  it('time-only: Enter accepts the shown time and advances, like Done', () => {
+    html(twoInputs);
+    const { from, to } = range({ timeOnly: true, timeFormat: 'HH:mm' });
+    from.option({ hour: 8 });
+    focus(input('from'));
+    key(input('from'), 'Enter');
+    expect(input('from').value).toBe('08:00');
+    expect(from.isVisible()).toBe(false);
+    expect(to.isVisible()).toBe(true);
+  });
+});
