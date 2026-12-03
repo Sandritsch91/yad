@@ -60,6 +60,12 @@ export interface YadOptions extends Required<RegionalSettings> {
   appendText: string;
   /** Size the input to fit the longest date in `dateFormat`. */
   autoSize: boolean;
+  /**
+   * Whether touch devices may open their on-screen keyboard for the input. `false` (default) sets
+   * `inputmode="none"`, so only the picker appears; a physical keyboard can still type. `true` lets users type
+   * dates on phones and tablets.
+   */
+  virtualKeyboard: boolean;
   /** Called before the picker opens; return an options object to update settings. */
   beforeShow: ((input: HTMLInputElement, inst: Yad) => Partial<YadOptions> | void) | null;
   /** Called for each day; return [selectable, cssClass, tooltip]. */
@@ -151,6 +157,7 @@ export const BASE_DEFAULTS: Omit<YadOptions, keyof RegionalSettings> = {
   altFormat: '',
   appendText: '',
   autoSize: false,
+  virtualKeyboard: false,
   beforeShow: null,
   beforeShowDay: null,
   buttonImage: '',

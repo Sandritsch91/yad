@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `virtualKeyboard` option, `false` by default: phones and tablets no longer open their on-screen keyboard over
+  the picker (yad sets `inputmode="none"` on the input); typing with a physical keyboard still works. Set
+  `virtualKeyboard: true` to get the previous behaviour and let users type dates on touch devices. The input's own
+  `inputmode` is restored on `destroy()`.
+
 ## [1.2.3] - 2026-12-01
 
 ### Fixed

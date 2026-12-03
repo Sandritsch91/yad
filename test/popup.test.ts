@@ -340,3 +340,43 @@ describe('altField', () => {
     expect(() => dp.setDate(d(2026, 11, 20))).not.toThrow();
   });
 });
+
+describe('virtualKeyboard', () => {
+  it('keeps touch keyboards closed by default with inputmode="none"', () => {
+    const dp = popup();
+    expect(input().getAttribute('inputmode')).toBe('none');
+    // Typing (with a physical keyboard) still works.
+    input().value = '2026-11-20';
+    input().dispatchEvent(new Event('input'));
+    expect(dp.getDate()).toEqual(d(2026, 11, 20));
+  });
+
+  it('true leaves the input alone', () => {
+    popup({ virtualKeyboard: true });
+    expect(input().hasAttribute('inputmode')).toBe(false);
+  });
+
+  it('can be switched with option() and restores the input\'s own inputmode', () => {
+    const dp = popup({}, '<input id="date" inputmode="numeric">');
+    expect(input().getAttribute('inputmode')).toBe('none');
+    dp.option('virtualKeyboard', true);
+    expect(input().getAttribute('inputmode')).toBe('numeric');
+    dp.option('virtualKeyboard', false);
+    expect(input().getAttribute('inputmode')).toBe('none');
+  });
+
+  it('destroy() restores the input', () => {
+    const dp = popup();
+    dp.destroy();
+    expect(input().hasAttribute('inputmode')).toBe(false);
+    const dp2 = popup({}, '<input id="date" inputmode="text">');
+    dp2.destroy();
+    expect(input().getAttribute('inputmode')).toBe('text');
+  });
+
+  it('is ignored by inline calendars', () => {
+    html('<div id="cal"></div>');
+    const dp = create('#cal');
+    expect(dp.element.hasAttribute('inputmode')).toBe(false);
+  });
+});

@@ -193,8 +193,8 @@ export class Yad {
   /** Set while yad dispatches events on its own input, so it does not re-parse its own writes. */
   private writing = false;
 
-  private readonly saved: { autocomplete: string | null; size: number | null } = {
-    autocomplete: null, size: null,
+  private readonly saved: { autocomplete: string | null; size: number | null; inputMode: string | null } = {
+    autocomplete: null, size: null, inputMode: null,
   };
 
   constructor(target: Target, options: Partial<YadOptions> = {}) {
@@ -268,6 +268,9 @@ export class Yad {
       }
       if ('appendText' in changes || 'isRTL' in changes) {
         this.setupAppendText();
+      }
+      if ('virtualKeyboard' in changes) {
+        this.applyVirtualKeyboard(this.input);
       }
       if (['autoSize', 'dateFormat', 'timeFormat', 'showTime', 'timeOnly', 'separator'].some((k) => k in changes)) {
         this.applyAutoSize();
@@ -465,6 +468,11 @@ export class Yad {
       if (this.saved.size !== null) {
         input.size = this.saved.size;
       }
+      if (this.saved.inputMode === null) {
+        input.removeAttribute('inputmode');
+      } else {
+        input.setAttribute('inputmode', this.saved.inputMode);
+      }
     }
     this.container.removeEventListener('focusout', this.onFocusOut);
     instances.delete(this.element);
@@ -481,6 +489,7 @@ export class Yad {
     this.container.setAttribute('aria-modal', 'false');
 
     this.saved.autocomplete = input.getAttribute('autocomplete');
+    this.saved.inputMode = input.getAttribute('inputmode');
     input.setAttribute('autocomplete', 'off');
     input.classList.add('yad-input');
     input.setAttribute('aria-haspopup', 'dialog');
@@ -497,8 +506,19 @@ export class Yad {
     this.setupAppendText();
     this.setupTrigger();
     this.applyAutoSize();
+    this.applyVirtualKeyboard(input);
     this.syncFromInput();
     this.lastDateText = input.value;
+  }
+
+  /** `virtualKeyboard: false` keeps touch keyboards closed with inputmode="none"; true restores the input's own value. */
+  private applyVirtualKeyboard(input: HTMLInputElement): void {
+    const mode = this.settings.virtualKeyboard ? this.saved.inputMode : 'none';
+    if (mode === null) {
+      input.removeAttribute('inputmode');
+    } else {
+      input.setAttribute('inputmode', mode);
+    }
   }
 
   private setupTrigger(): void {

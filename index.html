@@ -71,6 +71,12 @@
   </section>
 
   <section>
+    <h2>With on-screen keyboard (phones and tablets)</h2>
+    <input id="withkeyboard" size="24" aria-label="Date and time with on-screen keyboard">
+    <p><code>Yad.datetimepicker('#withkeyboard', { virtualKeyboard: true })</code>. The other pickers keep the keyboard closed (the default).</p>
+  </section>
+
+  <section>
     <h2>Date range</h2>
     <input id="from" aria-label="From"> – <input id="to" aria-label="To">
     <p><code>Yad.range('#from', '#to', { minDate: 0, numberOfMonths: 2 })</code></p>
@@ -143,6 +149,7 @@
     });
     new Yad('#french', { ...Yad.regional.fr, changeMonth: true, changeYear: true, showButtonPanel: true });
     new Yad('#multi', { numberOfMonths: 3, showCurrentAtPos: 1, showOtherMonths: true });
+    Yad.datetimepicker('#withkeyboard', { virtualKeyboard: true });
     Yad.range('#from', '#to', { minDate: 0, numberOfMonths: 2 });
     Yad.range('#depart', '#return', { showTime: true, timeFormat: 'HH:mm', stepMinute: 15 });
     Yad.datetimepicker('#datetime');

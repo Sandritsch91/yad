@@ -109,6 +109,7 @@ These options only apply to popups (pickers attached to an `<input>`).
 | `buttonImage` | `string` | `''` | Image URL shown inside the trigger button. |
 | `buttonImageOnly` | `boolean` | `false` | Use the image itself as the trigger, without a button around it. |
 | `appendText` | `string` | `''` | Text shown after the input, e.g. a format hint `'(yyyy-mm-dd)'`. Rendered as `<span class="yad-append">`. |
+| `virtualKeyboard` | `boolean` | `false` | Whether phones and tablets open their on-screen keyboard when the input is focused. By default they don't (yad sets `inputmode="none"`), so the keyboard does not cover the picker; typing with a physical keyboard still works. Set `true` to let users type dates on touch devices; the input's own `inputmode` is then kept. It is also restored on `destroy()`. |
 | `autoSize` | `boolean` | `false` | Set the input's `size` to fit the longest possible value in `dateFormat` (and the time format). |
 | `beforeShow` | `(input, inst) => Partial<YadOptions> \| void` | `null` | Called right before the popup opens. Returned options are applied (permanently) before rendering. |
 
