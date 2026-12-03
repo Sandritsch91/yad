@@ -42,7 +42,7 @@ As a classic script, which sets `window.yad`:
 </script>
 ```
 
-Pin a version in production, e.g. `@sandritsch91/yad@1.2.3`.
+Pin a version in production, e.g. `@sandritsch91/yad@1.3.0`.
 
 | jQuery UI                                   | yad                               |
 |---------------------------------------------|-----------------------------------|
