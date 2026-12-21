@@ -47,7 +47,7 @@ export interface RegionalSettings extends Partial<TimeRegionalSettings> {
   yearSuffix: string;
 }
 
-export type TimeControlType = 'slider' | 'select';
+export type TimeControlType = 'slider' | 'select' | 'clock';
 
 /** Colour mode: always light, always dark, or follow the operating system. */
 export type YadTheme = 'light' | 'dark' | 'auto';
@@ -120,7 +120,7 @@ export interface YadOptions extends Required<RegionalSettings> {
   timeOnly: boolean;
   /** Text between the date and the time in the input. */
   separator: string;
-  /** Use range sliders or dropdowns for the time units. */
+  /** Use range sliders, dropdowns or a clock face for the time units. */
   controlType: TimeControlType;
   /** Show the unit's control. `null` decides from `timeFormat` (e.g. seconds only when it contains `s`). */
   showHour: boolean | null;

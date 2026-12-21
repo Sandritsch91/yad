@@ -81,7 +81,7 @@ new Yad('#meeting', {
   stepMinute: 15,
   hourMin: 8,
   hourMax: 18,
-  controlType: 'select',        // or 'slider' (default)
+  controlType: 'select',        // or 'slider' (default), 'clock'
   minDateTime: new Date(2026, 10, 20, 9, 30),
 });
 

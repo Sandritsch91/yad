@@ -22,6 +22,8 @@
   --yad-weekend: #6e7781;
   --yad-cell: 2.25em;
   --yad-gap: 12px;
+  /* Diameter of the clock face */
+  --yad-clock-size: 16em;
   --yad-duration: 200ms;
   --yad-z: 1000;
 
@@ -376,6 +378,167 @@
 .yad-time-select option {
   color: var(--yad-fg);
   background: var(--yad-bg);
+}
+
+/* Clock face (controlType: 'clock') */
+.yad-clock-panel {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+}
+
+.yad-clock-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.yad-clock-box {
+  min-width: 1.7em;
+  padding: 0.15em 0.2em;
+  font: inherit;
+  font-size: 2.2em;
+  font-variant-numeric: tabular-nums;
+  color: inherit;
+  background: var(--yad-hover-bg);
+  border: 0;
+  border-radius: var(--yad-radius);
+  cursor: pointer;
+}
+
+.yad-clock-box[aria-pressed='true'] {
+  color: var(--yad-accent);
+  background: var(--yad-range-bg);
+}
+
+.yad-clock-colon {
+  font-size: 2.2em;
+}
+
+.yad-clock-ampm {
+  display: grid;
+  margin-left: 6px;
+  overflow: hidden;
+  border: 1px solid var(--yad-border);
+  border-radius: var(--yad-radius);
+}
+
+.yad-clock-half {
+  padding: 5px 8px;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  cursor: pointer;
+}
+
+.yad-clock-half[aria-pressed='true'] {
+  color: var(--yad-accent-fg);
+  background: var(--yad-accent);
+}
+
+.yad-clock-half:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.yad-clock {
+  position: relative;
+  width: var(--yad-clock-size);
+  height: var(--yad-clock-size);
+  background: var(--yad-hover-bg);
+  border-radius: 50%;
+  cursor: pointer;
+  -webkit-user-select: none;
+  user-select: none;
+  /* Dragging the hand must not scroll the page. */
+  touch-action: none;
+}
+
+.yad-clock-box:focus-visible,
+.yad-clock-half:focus-visible,
+.yad-clock:focus-visible {
+  outline: 2px solid var(--yad-accent);
+  outline-offset: 2px;
+}
+
+.yad-clock-half:focus-visible {
+  outline-offset: -3px;
+}
+
+/* The dot in the centre */
+.yad-clock::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 8px;
+  height: 8px;
+  background: var(--yad-accent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.yad-clock-hand {
+  position: absolute;
+  bottom: 50%;
+  left: 50%;
+  width: 2px;
+  background: var(--yad-accent);
+  transform-origin: 50% 100%;
+}
+
+/* The knob at the end of the hand */
+.yad-clock-hand::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: calc(var(--yad-clock-size) * 0.17);
+  height: calc(var(--yad-clock-size) * 0.17);
+  background: var(--yad-accent);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.yad-clock-number {
+  position: absolute;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+}
+
+.yad-clock-inner {
+  font-size: 0.9em;
+}
+
+.yad-clock-disabled {
+  opacity: 0.35;
+}
+
+.yad-clock-selected {
+  color: var(--yad-accent-fg);
+  opacity: 1;
+}
+
+/* One calendar and a clock: side by side where there is room, so the popup does not get too tall. */
+@media (min-width: 34em) {
+  .yad--clock:not(.yad--time-only, .yad--multi, [hidden]) {
+    display: inline-grid;
+    grid-template-columns: auto auto;
+    column-gap: calc(var(--yad-gap) * 1.5);
+  }
+
+  .yad--clock:not(.yad--time-only, .yad--multi) .yad-time {
+    align-content: center;
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .yad--clock:not(.yad--time-only, .yad--multi) .yad-buttonpane {
+    grid-column: 1 / -1;
+  }
 }
 
 /* Button pane */

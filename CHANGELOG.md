@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `controlType: 'clock'`: choose the time on a round clock face, by tapping a number or dragging the hand, with the
+  hour first and then the minutes. 24-hour formats use two rings, 12-hour formats one ring and an AM/PM switch.
+  Steps, limits, the keyboard and `Yad.range()` work as with the sliders. The new CSS property `--yad-clock-size`
+  sets the size of the dial.
+
 ## [1.4.0] - 2026-12-03
 
 ### Added

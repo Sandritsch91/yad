@@ -36,6 +36,7 @@ whatever order the stylesheets load in.
 | `--yad-weekend` | `#6e7781` | Weekend day numbers |
 | `--yad-cell` | `2.25em` | Width and height of a day cell |
 | `--yad-gap` | `12px` | Gap between months |
+| `--yad-clock-size` | `16em` | Diameter of the clock face (`controlType: 'clock'`) |
 | `--yad-duration` | `200ms` | Animation length (set from the `duration` option) |
 | `--yad-z` | `1000` | `z-index` of the popup |
 
@@ -191,6 +192,12 @@ Classes returned by `beforeShowDay` are added to `.yad-day`.
 | `.yad-time-value` | Time readout (`<output>`) |
 | `.yad-time-slider` | Range slider |
 | `.yad-time-select` | Dropdown |
+| `.yad--clock` | On the picker itself, when it uses the clock face |
+| `.yad-clock-box` | Hour, minute and second button above the dial |
+| `.yad-clock-half` | AM and PM button |
+| `.yad-clock` | The dial |
+| `.yad-clock-hand` | The hand, with the knob as its `::before` |
+| `.yad-clock-number` | A number (`.yad-clock-inner`, `.yad-clock-selected`, `.yad-clock-disabled`) |
 
 ### Around the input
 

@@ -13,6 +13,8 @@ import { BASE_DEFAULTS, REGIONAL_EN } from './options';
 import type { BeforeShowDayResult, DateSpec, RegionalSettings, YadOptions } from './options';
 import { formatTime, parseTime, timeFormatUnits, timeOf, withTime } from './time-utils';
 import type { TimeParts, TimeSettings } from './time-utils';
+import { CLOCK_UNITS, clockLabels, clockPick, clockPoint, clockPosition, clockRadius } from './clock';
+import type { ClockUnit } from './clock';
 import { en } from './i18n/en';
 
 type Target = HTMLElement | string;
@@ -178,6 +180,9 @@ export class Yad {
   private hideTimer: ReturnType<typeof setTimeout> | undefined;
   private suppressFocusShow = false;
   private lastDateText = '';
+  /** Clock face: the unit on the dial, and the pointer dragging the hand. */
+  private clockUnit: ClockUnit = 'hour';
+  private clockPointer: number | null = null;
   /** Set by `Yad.range()`: this picker's side of the range and the other picker. */
   private link: { role: 'start' | 'end'; partner: Yad } | null = null;
 
@@ -219,6 +224,10 @@ export class Yad {
     this.container.addEventListener('input', this.onTimeInput);
     this.container.addEventListener('keydown', this.onGridKeyDown);
     this.container.addEventListener('mousedown', this.onContainerMouseDown);
+    this.container.addEventListener('pointerdown', this.onClockDown);
+    this.container.addEventListener('pointermove', this.onClockMove);
+    this.container.addEventListener('pointerup', this.onClockUp);
+    this.container.addEventListener('pointercancel', this.onClockCancel);
 
     const today = stripTime(new Date());
     this.cursor = today;
@@ -341,6 +350,7 @@ export class Yad {
     }
     this.syncFromInput();
     this.moveCursor(this.selected ?? this.getDefaultDate() ?? new Date(), false);
+    this.clockUnit = 'hour';
     this.render();
 
     clearTimeout(this.hideTimer);
@@ -371,6 +381,7 @@ export class Yad {
       return this;
     }
     this.visible = false;
+    this.clockPointer = null;
     this.input?.setAttribute('aria-expanded', 'false');
     this.container.classList.remove('yad--open');
     document.removeEventListener('mousedown', this.onDocumentMouseDown, true);
@@ -1018,6 +1029,7 @@ export class Yad {
       control.value = String(this.time[unit]);
       control.setAttribute('aria-valuetext', this.unitLabel(unit, this.time[unit]));
     }
+    this.updateClock();
   }
 
   private selectNow(): void {
@@ -1135,9 +1147,7 @@ export class Yad {
     const [rows, cols] = this.monthGrid;
     const grid = this.container.querySelector('.yad-calendar');
     const focusInGrid = !!grid && grid.contains(document.activeElement);
-    const focusedUnit = this.container.contains(document.activeElement)
-      ? (document.activeElement as HTMLElement).dataset.unit
-      : undefined;
+    const focusedControl = this.focusedTimeControl();
 
     this.container.dir = s.isRTL ? 'rtl' : 'ltr';
     this.container.dataset.theme = s.theme;
@@ -1145,6 +1155,7 @@ export class Yad {
     this.container.classList.toggle('yad--multi', !s.timeOnly && rows * cols > 1);
     this.container.classList.toggle('yad--time', this.hasTime);
     this.container.classList.toggle('yad--time-only', s.timeOnly);
+    this.container.classList.toggle('yad--clock', this.hasTime && s.controlType === 'clock');
     this.container.style.setProperty('--yad-cols', String(cols));
     this.container.setAttribute('aria-label',
       s.timeOnly ? s.timeOnlyTitle : this.formatTitle(this.viewYear, this.viewMonth));
@@ -1171,9 +1182,24 @@ export class Yad {
 
     if (focusInGrid) {
       this.focusCursor();
-    } else if (focusedUnit) {
-      this.container.querySelector<HTMLElement>(`[data-unit="${focusedUnit}"]`)?.focus();
+    } else if (focusedControl) {
+      this.container.querySelector<HTMLElement>(focusedControl)?.focus();
     }
+  }
+
+  /** Selector of the focused time control, to focus it again after a re-render. */
+  private focusedTimeControl(): string | null {
+    const active = document.activeElement as HTMLElement | null;
+    if (!active || !this.container.contains(active)) {
+      return null;
+    }
+    if (active.classList.contains('yad-clock')) {
+      return '.yad-clock';
+    }
+    const { unit, clockUnit, half } = active.dataset;
+    return unit ? `[data-unit="${unit}"]`
+      : clockUnit ? `[data-clock-unit="${clockUnit}"]`
+        : half ? `[data-half="${half}"]` : null;
   }
 
   private renderTime(): string {
@@ -1181,11 +1207,14 @@ export class Yad {
     const units = this.timeUnits;
     const day = this.timeDay;
     const time = this.clampTime(this.time, day);
-    let html = `<div class="yad-time" role="group" aria-label="${escapeHtml(s.timeText)}">` +
-      `<div class="yad-time-row yad-time-current"><span class="yad-time-label">${escapeHtml(s.timeText)}</span>` +
-      `<output class="yad-time-value">${escapeHtml(this.formatTimeText(time))}</output></div>`;
+    const clockUnits: TimeUnit[] = s.controlType === 'clock' ? this.clockUnits : [];
+    let html = `<div class="yad-time" role="group" aria-label="${escapeHtml(s.timeText)}">`;
+    html += clockUnits.length
+      ? this.renderClock(time)
+      : `<div class="yad-time-row yad-time-current"><span class="yad-time-label">${escapeHtml(s.timeText)}</span>` +
+        `<output class="yad-time-value">${escapeHtml(this.formatTimeText(time))}</output></div>`;
     for (const unit of TIME_UNITS) {
-      if (!units[unit]) {
+      if (!units[unit] || clockUnits.includes(unit)) {
         continue;
       }
       const id = `${this.id}-${unit}`;
@@ -1210,6 +1239,128 @@ export class Yad {
       html += '</div>';
     }
     return html + '</div>';
+  }
+
+  /** Units shown on the clock face. Milliseconds keep a slider: 1000 values do not fit on a dial. */
+  private get clockUnits(): ClockUnit[] {
+    const units = this.timeUnits;
+    return CLOCK_UNITS.filter((unit) => units[unit]);
+  }
+
+  private get activeClockUnit(): ClockUnit {
+    const units = this.clockUnits;
+    return units.includes(this.clockUnit) ? this.clockUnit : units[0];
+  }
+
+  private get hasAmPm(): boolean {
+    return timeFormatUnits(this.settings.timeFormat).ampm;
+  }
+
+  /** The values of a unit that can be selected right now (steps and limits applied). */
+  private allowedValues(unit: TimeUnit, time: TimeParts): number[] {
+    const { min: base, step } = this.unitConfig(unit);
+    const [lo, hi] = this.timeLimits(unit, this.timeDay, time);
+    const values: number[] = [];
+    for (let v = base; v <= hi; v += Math.max(1, step)) {
+      if (v >= lo) {
+        values.push(v);
+      }
+    }
+    // No value on the step grid fits: only the bound itself is left.
+    return values.length ? values : [lo];
+  }
+
+  /** Two-digit text of a unit in the clock's readout (12-hour format: 01 to 12). */
+  private clockText(unit: ClockUnit, value: number): string {
+    return String(unit === 'hour' && this.hasAmPm ? value % 12 || 12 : value).padStart(2, '0');
+  }
+
+  private renderClock(time: TimeParts): string {
+    const s = this.settings;
+    const active = this.activeClockUnit;
+    const disabled = this.disabled ? ' disabled' : '';
+    // A clock runs clockwise and hours come before minutes in RTL languages too.
+    let html = '<div class="yad-clock-panel" dir="ltr"><div class="yad-clock-head">';
+    html += this.clockUnits.map((unit) => {
+      const text = this.clockText(unit, time[unit]);
+      return `<button type="button" class="yad-clock-box" data-action="clock-unit" data-clock-unit="${unit}"` +
+        ` aria-pressed="${unit === active}" aria-label="${escapeHtml(this.unitConfig(unit).text)} ${text}"` +
+        `${disabled}>${text}</button>`;
+    }).join('<span class="yad-clock-colon" aria-hidden="true">:</span>');
+    if (this.hasAmPm && this.timeUnits.hour) {
+      const hours = this.allowedValues('hour', time);
+      html += '<div class="yad-clock-ampm">';
+      [s.amNames[0], s.pmNames[0]].forEach((name, half) => {
+        const allowed = hours.some((hour) => (hour >= 12) === (half === 1));
+        html += `<button type="button" class="yad-clock-half" data-action="clock-half" data-half="${half}"` +
+          ` aria-pressed="${(time.hour >= 12) === (half === 1)}"${allowed ? disabled : ' disabled'}>` +
+          `${escapeHtml(name)}</button>`;
+      });
+      html += '</div>';
+    }
+    const attributes = Object.entries(this.clockAttributes(active, time))
+      .map(([name, value]) => `${name}="${escapeHtml(value)}"`).join(' ');
+    return html + `</div><div class="yad-clock" role="slider" tabindex="${this.disabled ? -1 : 0}"` +
+      ` ${attributes}>${this.renderClockFace(active, time)}</div></div>`;
+  }
+
+  private clockAttributes(unit: ClockUnit, time: TimeParts): Record<string, string> {
+    const [min, max] = this.timeLimits(unit, this.timeDay, time);
+    return {
+      'data-unit': unit,
+      'aria-label': this.unitConfig(unit).text,
+      'aria-valuemin': String(min),
+      'aria-valuemax': String(max),
+      'aria-valuenow': String(time[unit]),
+      'aria-valuetext': this.unitLabel(unit, time[unit]),
+    };
+  }
+
+  /** The hand and the numbers. */
+  private renderClockFace(unit: ClockUnit, time: TimeParts): string {
+    const ampm = this.hasAmPm;
+    const { min: base, step } = this.unitConfig(unit);
+    const allowed = this.allowedValues(unit, time);
+    const hand = clockPosition(unit, time[unit], ampm);
+    let html = `<div class="yad-clock-hand" style="height:${clockRadius(hand) * 100}%;` +
+      `transform:translateX(-50%) rotate(${hand.turn * 360}deg)"></div>`;
+    for (const value of clockLabels(unit, base, Math.max(1, step), ampm ? time.hour >= 12 : null)) {
+      const position = clockPosition(unit, value, ampm);
+      const angle = position.turn * 2 * Math.PI;
+      const radius = clockRadius(position) * 100;
+      const classes = ['yad-clock-number'];
+      if (position.inner) classes.push('yad-clock-inner');
+      if (value === time[unit]) classes.push('yad-clock-selected');
+      if (!allowed.includes(value)) classes.push('yad-clock-disabled');
+      const text = unit !== 'hour' ? String(value).padStart(2, '0') : String(ampm ? value % 12 || 12 : value);
+      html += `<span class="${classes.join(' ')}" aria-hidden="true" data-value="${value}" style="` +
+        `left:${(50 + radius * Math.sin(angle)).toFixed(2)}%;top:${(50 - radius * Math.cos(angle)).toFixed(2)}%">` +
+        `${text}</span>`;
+    }
+    return html;
+  }
+
+  /** Update the clock in place, without replacing the dial or the buttons (used while dragging). */
+  private updateClock(): void {
+    const dial = this.container.querySelector('.yad-clock');
+    if (!dial) {
+      return;
+    }
+    const active = this.activeClockUnit;
+    for (const [name, value] of Object.entries(this.clockAttributes(active, this.time))) {
+      dial.setAttribute(name, value);
+    }
+    dial.innerHTML = this.renderClockFace(active, this.time);
+    for (const box of Array.from(this.container.querySelectorAll<HTMLElement>('.yad-clock-box'))) {
+      const unit = box.dataset.clockUnit as ClockUnit;
+      const text = this.clockText(unit, this.time[unit]);
+      box.textContent = text;
+      box.setAttribute('aria-label', `${this.unitConfig(unit).text} ${text}`);
+      box.setAttribute('aria-pressed', String(unit === active));
+    }
+    for (const half of Array.from(this.container.querySelectorAll<HTMLElement>('.yad-clock-half'))) {
+      half.setAttribute('aria-pressed', String((this.time.hour >= 12) === (half.dataset.half === '1')));
+    }
   }
 
   private formatTitle(year: number, month: number): string {
@@ -1606,6 +1757,10 @@ export class Yad {
 
   private onGridKeyDown = (e: KeyboardEvent): void => {
     const target = e.target as HTMLElement;
+    if (target.classList.contains('yad-clock') && this.onClockKey(e.key)) {
+      e.preventDefault();
+      return;
+    }
     if (!target.classList.contains('yad-day-btn')) {
       if (e.key === 'Escape' && !this.inline) {
         e.preventDefault();
@@ -1777,12 +1932,115 @@ export class Yad {
         this.selectNow();
         break;
       case 'close':
-        this.acceptShownTime();
-        this.closeAndFocusInput();
-        this.advanceRange();
+        this.acceptAndClose();
+        break;
+      case 'clock-unit':
+        this.clockUnit = target.dataset.clockUnit as ClockUnit;
+        this.render();
+        break;
+      case 'clock-half':
+        this.updateTimeUnit('hour', this.time.hour % 12 + 12 * Number(target.dataset.half), true);
         break;
     }
   };
+
+  /** Pressing, dragging and releasing on the clock face. The container captures the pointer, so the face can be redrawn. */
+  private onClockDown = (e: PointerEvent): void => {
+    if (this.disabled || e.button !== 0 || !(e.target as HTMLElement).closest('.yad-clock')) {
+      return;
+    }
+    this.clockPointer = e.pointerId;
+    this.container.setPointerCapture?.(e.pointerId);
+    this.moveClockHand(e);
+  };
+
+  private onClockMove = (e: PointerEvent): void => {
+    if (e.pointerId === this.clockPointer) {
+      this.moveClockHand(e);
+    }
+  };
+
+  private onClockUp = (e: PointerEvent): void => {
+    if (e.pointerId !== this.clockPointer) {
+      return;
+    }
+    this.clockPointer = null;
+    this.moveClockHand(e);
+    // Continue with the next unit: minutes after the hour.
+    const unit = this.activeClockUnit;
+    this.clockUnit = this.nextClockUnit ?? unit;
+    this.updateTimeUnit(unit, this.time[unit], true);
+  };
+
+  private onClockCancel = (e: PointerEvent): void => {
+    if (e.pointerId === this.clockPointer) {
+      this.clockPointer = null;
+      const unit = this.activeClockUnit;
+      this.updateTimeUnit(unit, this.time[unit], true);
+    }
+  };
+
+  private get nextClockUnit(): ClockUnit | undefined {
+    const units = this.clockUnits;
+    return units[units.indexOf(this.activeClockUnit) + 1];
+  }
+
+  /** Point the hand at the pointer (live update, like dragging a slider). */
+  private moveClockHand(e: PointerEvent): void {
+    const dial = this.container.querySelector('.yad-clock');
+    if (!dial) {
+      return;
+    }
+    const unit = this.activeClockUnit;
+    const ampm = this.hasAmPm;
+    const rect = dial.getBoundingClientRect();
+    const point = clockPoint(e.clientX - rect.left - rect.width / 2, e.clientY - rect.top - rect.height / 2,
+      rect.width, unit === 'hour' && !ampm);
+    let values = this.allowedValues(unit, this.time);
+    if (unit === 'hour' && ampm) {
+      // The dial shows one half of the day; the AM/PM buttons switch it.
+      const half = values.filter((hour) => (hour >= 12) === (this.time.hour >= 12));
+      values = half.length ? half : values;
+    }
+    const value = clockPick(point, unit, values, ampm);
+    if (value !== this.time[unit] || !this.selected) {
+      this.updateTimeUnit(unit, value, false);
+    }
+  }
+
+  /** Keys on the focused dial. Returns whether the key was handled. */
+  private onClockKey(key: string): boolean {
+    const unit = this.activeClockUnit;
+    if (key === 'Enter' || key === ' ') {
+      const next = this.nextClockUnit;
+      if (next) {
+        this.clockUnit = next;
+        this.render();
+      } else if (!this.inline) {
+        this.acceptAndClose();
+      }
+      return true;
+    }
+    const values = this.allowedValues(unit, this.time);
+    const index = values.indexOf(this.time[unit]);
+    const page = unit === 'hour' ? 3 : Math.max(1, Math.round(10 / Math.max(1, this.unitConfig(unit).step)));
+    const target = {
+      ArrowUp: index + 1, ArrowRight: index + 1, ArrowDown: index - 1, ArrowLeft: index - 1,
+      PageUp: index + page, PageDown: index - page, Home: 0, End: values.length - 1,
+    }[key];
+    if (target === undefined) {
+      return false;
+    }
+    this.updateTimeUnit(unit, values[Math.max(0, Math.min(values.length - 1, target))], true);
+    return true;
+  }
+
+  /** The close ("Done") button. */
+  private acceptAndClose(): void {
+    this.acceptShownTime();
+    this.closeAndFocusInput();
+    this.advanceRange();
+  }
 
   /** Slider moved (fires continuously while dragging). */
   private onTimeInput = (e: Event): void => {

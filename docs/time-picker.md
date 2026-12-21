@@ -58,7 +58,7 @@ Which controls appear is decided by `timeFormat`:
 
 Override with `showHour`, `showMinute`, `showSecond`, `showMillisec` (`true`/`false`; `null` = from the format).
 
-## Sliders or dropdowns
+## Sliders, dropdowns or a clock
 
 ```js
 new Yad('#when', { showTime: true, controlType: 'select' });
@@ -68,6 +68,24 @@ new Yad('#when', { showTime: true, controlType: 'select' });
 |---|---|
 | `'slider'` (default) | `<input type="range">`, keyboard accessible with the arrow keys |
 | `'select'` | `<select>` with one option per step |
+| `'clock'` | A round clock face, like the time picker on Android |
+
+### Clock face
+
+```js
+Yad.timepicker('#at', { timeFormat: 'HH:mm', controlType: 'clock' });
+```
+
+Tap a number or drag the hand. After the hour, the dial moves on to the minutes (and then to the seconds, if
+`timeFormat` has them). The boxes above the dial show the time; click one to go back to that unit.
+
+- With a 24-hour format, the hours are on two rings: 0 to 11 outside, 12 to 23 inside. With a 12-hour format
+  (`'hh:mm TT'`), there is one ring and an AM/PM switch.
+- The dial prints every fifth minute, but every minute can be picked. Steps, limits, `minDateTime` and
+  `maxDateTime` apply as with the other controls; numbers outside the limits are greyed out.
+- Milliseconds do not fit on a dial and keep a slider.
+- Next to a single calendar the clock is shown beside it, or below it on narrow screens. Change its size with the
+  CSS property `--yad-clock-size`.
 
 ## Steps
 

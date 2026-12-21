@@ -53,6 +53,10 @@ Sliders are native `<input type="range">`: <kbd>←</kbd>/<kbd>→</kbd> or <kbd
 by one step, <kbd>PageUp</kbd>/<kbd>PageDown</kbd> by larger amounts, <kbd>Home</kbd>/<kbd>End</kbd> jump to the
 limits. Dropdowns work like any `<select>`. <kbd>Esc</kbd> closes the popup.
 
+The [clock face](time-picker.md#clock-face) takes the same keys as a slider when the dial is focused.
+<kbd>Enter</kbd> or <kbd>Space</kbd> moves on from the hour to the minutes, and on the last unit accepts the time
+and closes the popup.
+
 ## Screen readers
 
 | Part | Markup |
@@ -66,6 +70,7 @@ limits. Dropdowns work like any `<select>`. <kbd>Esc</kbd> closes the popup.
 | Disabled days | `aria-disabled="true"` (they stay focusable so arrow-key navigation is predictable) |
 | Navigation | Buttons labelled with `prevText` / `nextText` |
 | Time section | `role="group"` labelled with `timeText`; each control has a `<label>`; sliders announce their value in the time format via `aria-valuetext` (e.g. "03 PM") |
+| Clock face | The dial is a `role="slider"` for the unit it shows, with the same `aria-valuetext`; the hour, minute and AM/PM buttons use `aria-pressed` |
 
 The grid uses a *roving tabindex*: only the highlighted day is in the tab order, so <kbd>Tab</kbd> moves past
 the grid in one step.

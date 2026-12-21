@@ -107,6 +107,12 @@
   </section>
 
   <section>
+    <h2>Clock face</h2>
+    <input id="clock" aria-label="Time, 24 hours"> <input id="clock12" size="24" aria-label="Date and time, 12 hours">
+    <p><code>Yad.timepicker('#clock', { timeFormat: 'HH:mm', controlType: 'clock' })</code>, and with a date and AM/PM</p>
+  </section>
+
+  <section>
     <h2>Earliest: today 14:30, latest: in 3 days 18:00</h2>
     <input id="bounded" size="24">
     <p><code>{ showTime: true, minDateTime, maxDateTime }</code></p>
@@ -158,6 +164,8 @@
       controlType: 'select',
     });
     Yad.timepicker('#time', { timeFormat: 'HH:mm' });
+    Yad.timepicker('#clock', { timeFormat: 'HH:mm', controlType: 'clock' });
+    Yad.datetimepicker('#clock12', { controlType: 'clock', stepMinute: 5 });
     const min = new Date(); min.setHours(14, 30, 0, 0);
     const max = new Date(); max.setDate(max.getDate() + 3); max.setHours(18, 0, 0, 0);
     new Yad('#bounded', { showTime: true, timeFormat: 'HH:mm', minDateTime: min, maxDateTime: max });

@@ -111,6 +111,17 @@
   accent-color: var(--bs-primary, #0d6efd);
 }
 
+/* Clock face */
+.yad-clock-half {
+  font-weight: 500;
+}
+
+.yad-clock-box:focus-visible,
+.yad-clock:focus-visible {
+  outline: 0;
+  box-shadow: 0 0 0 var(--bs-focus-ring-width, 0.25rem) var(--bs-focus-ring-color, rgba(13, 110, 253, 0.25));
+}
+
 /* Day grid */
 .yad-calendar th {
   font-weight: 500;

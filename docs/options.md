@@ -198,7 +198,7 @@ All time options are described in detail, with examples, in [Time picker](time-p
 | `timeOnly` | `boolean` | `false` | Show only time controls, no calendar. |
 | `timeFormat` | `string` | `'hh:mm TT'` (en), `'HH:mm'` (en-GB, de, fr) | [Time format](formats.md#time-format-tokens). Also decides which units get a control. |
 | `separator` | `string` | `' '` | Text between date and time in the input. |
-| `controlType` | `'slider' \| 'select'` | `'slider'` | Range sliders or dropdowns. |
+| `controlType` | `'slider' \| 'select' \| 'clock'` | `'slider'` | Range sliders, dropdowns or a [clock face](time-picker.md#clock-face). |
 | `showHour` / `showMinute` / `showSecond` / `showMillisec` | `boolean \| null` | `null` | Force a unit's control on or off. `null` decides from `timeFormat`. |
 | `stepHour` / `stepMinute` / `stepSecond` / `stepMillisec` | `number` | `1` | Step of each unit. Values snap to it. |
 | `hourMin` / `hourMax` | `number` | `0` / `23` | Allowed hours on every day. |
